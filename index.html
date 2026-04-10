@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firmenfitness – Anbietervergleich</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f5f4f0;
+    --card: #ffffff;
+    --border: #e0ded6;
+    --text: #1a1916;
+    --muted: #72706a;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --red: #dc2626;
+    --bar-ag: #2563eb;
+    --bar-an: #93c5fd;
+    --radius: 10px;
+    --shadow: 0 1px 8px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.5; }
+
+  header { background: #1a1916; color: #fff; padding: 24px 32px 20px; }
+  header .brand { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 5px; }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .legend-bar { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.6); }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  main { max-width: 860px; margin: 0 auto; padding: 28px 20px 56px; display: flex; flex-direction: column; gap: 20px; }
+
+  .provider-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+
+  .provider-header { padding: 16px 20px 14px; border-bottom: 1px solid var(--border); }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .provider-name { font-size: 16px; font-weight: 700; }
+  .emp-tag { display: inline-block; background: var(--accent-light); color: var(--accent); border-radius: 6px; padding: 1px 8px; font-size: 10.5px; font-weight: 700; margin-left: 7px; vertical-align: middle; }
+  .provider-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.65; }
+
+  .tiers-section { padding: 0 20px 4px; }
+  .tier-group-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); padding: 12px 0 7px; border-top: 1px solid var(--border); }
+  .tier-group-label:first-child { border-top: none; }
+
+  .tier-row { display: grid; grid-template-columns: 130px 1fr 90px; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tier-name { font-size: 12px; font-weight: 500; }
+
+  .bar-track { height: 24px; background: #eeece8; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; display: flex; align-items: stretch; border-radius: 5px; overflow: hidden; transition: width 0.35s; }
+  .seg-ag { background: var(--bar-ag); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #fff; padding: 0 5px; white-space: nowrap; overflow: hidden; }
+  .seg-an { background: var(--bar-an); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #1e3a8a; padding: 0 5px; white-space: nowrap; overflow: hidden; }
+  .seg-eg-ag { background: var(--bar-ag); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #fff; padding: 0 5px; white-space: nowrap; overflow: hidden; transition: width 0.3s; }
+  .seg-eg-an { background: var(--bar-an); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #1e3a8a; padding: 0 5px; white-space: nowrap; overflow: hidden; transition: width 0.3s; }
+
+  .tier-status { font-size: 11.5px; font-weight: 600; text-align: right; white-space: nowrap; }
+  .tax-ok { color: var(--green); }
+  .tax-warn { color: var(--red); font-size: 11px; font-weight: 700; }
+
+  .tier-note { font-size: 11px; color: var(--muted); padding: 2px 0 12px; line-height: 1.55; }
+
+  .slider-section { background: #f5f4f0; border-top: 1px solid var(--border); padding: 14px 20px 16px; }
+  .slider-section h4 { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 11px; }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 12px; }
+  .ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-group label { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .pill-group { display: flex; gap: 5px; flex-wrap: wrap; }
+  .pill { padding: 5px 12px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--card); font-size: 11.5px; font-weight: 600; cursor: pointer; color: var(--text); transition: all 0.12s; font-family: 'Inter', sans-serif; }
+  .pill:hover { border-color: var(--accent); }
+  .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .result-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .res-item { background: var(--card); border: 1px solid var(--border); border-radius: 7px; padding: 8px 13px; min-width: 105px; }
+  .res-item .rl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 2px; }
+  .res-item .rv { font-size: 15px; font-weight: 700; }
+  .res-item .rv.green { color: var(--green); }
+  .res-item .rv.red { color: var(--red); }
+
+  .egym-preview { margin-top: 11px; }
+  .egym-preview .pv-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 5px; }
+
+  .probonio-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .probonio-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .probonio-card p { font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { background: var(--bg); border-radius: 16px; padding: 3px 10px; font-size: 11px; font-weight: 500; color: var(--muted); border: 1px solid var(--border); }
+
+  /* Empfehlung */
+  .rec-card { background: #1a1916; color: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .rec-header { padding: 18px 22px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .rec-header h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .rec-header p { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 5px; line-height: 1.65; }
+  .rec-table { width: 100%; border-collapse: collapse; }
+  .rec-table th { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); padding: 8px 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .rec-table td { padding: 9px 14px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,0.06); color: rgba(255,255,255,0.82); vertical-align: middle; }
+  .rec-table tr:last-child td { border-bottom: none; }
+  .rec-table tr.winner-row td { background: rgba(37,99,235,0.13); }
+  .rec-table tr.winner-row td:first-child { border-left: 2px solid #60a5fa; }
+  .rc { color: #4ade80; }
+  .rx { color: #f87171; }
+  .rn { color: rgba(255,255,255,0.3); }
+  .win-badge { display: inline-block; background: #2563eb; color: #fff; padding: 1px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; margin-left: 5px; }
+  .rec-note { padding: 10px 14px; font-size: 11px; color: rgba(255,255,255,0.3); border-top: 1px solid rgba(255,255,255,0.07); }
+
+  footer { text-align: center; font-size: 11px; color: var(--muted); padding: 0 20px 28px; }
+
+  @media (max-width: 580px) {
+    .tier-row { grid-template-columns: 90px 1fr 80px; }
+    header { padding: 18px 16px; }
+    main { padding: 18px 12px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">multiplai</div>
+  <h1>Firmenfitness – Anbietervergleich</h1>
+  <div class="legend-bar">
+    <div class="legend-item"><span class="legend-swatch" style="background:#2563eb"></span>AG-Anteil</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#93c5fd"></span>AN-Anteil</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══ URBAN SPORTS CLUB ═══════════════════════════════════════ -->
+<div class="provider-card">
+  <div class="provider-header">
+    <div class="provider-name">Urban Sports Club</div>
+    <div class="provider-meta">
+      Laufzeit 12 Mo. &middot; Kündigungsfrist MA: 3 Tage &middot; 2 Wochen Testphase &middot; 8.500+ Standorte<br>
+      Fixkosten AG: <strong>28&euro;/Mo gesamt</strong> &ndash; einmalige Unternehmensgebühr, unabhängig von der Anzahl aktiver Mitglieder
+    </div>
+  </div>
+
+  <div class="tiers-section">
+    <!-- Scale: max reference total = 69.90 (L Business) = 100%. M total 49.90 = 71.4% -->
+    <div class="tier-group-label">M Business <span class="emp-tag">Empfehlung</span> &ndash; 8.500+ Standorte &middot; 1 Check-in/Tag</div>
+
+    <div class="tier-row">
+      <div class="tier-name">AG zahlt 30&euro;</div>
+      <div class="bar-track"><div class="bar-fill" style="width:71.4%">
+        <div class="seg-ag" style="width:60.1%">AG 30&euro;</div><div class="seg-an" style="width:39.9%">AN 19,90&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">49,90&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">AG zahlt 40&euro;</div>
+      <div class="bar-track"><div class="bar-fill" style="width:71.4%">
+        <div class="seg-ag" style="width:80.2%">AG 40&euro;</div><div class="seg-an" style="width:19.8%">9,90&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">49,90&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">AG zahlt 49,90&euro;</div>
+      <div class="bar-track"><div class="bar-fill" style="width:71.4%">
+        <div class="seg-ag" style="width:100%">AG 49,90&euro; &ndash; AN 0&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">49,90&euro; &check;</div>
+    </div>
+
+    <div class="tier-group-label">L Business &ndash; 10.000+ Standorte &middot; 1 Check-in/Tag &middot; 1&times; Massage/Mo &middot; 4 Premium-Check-ins</div>
+
+    <div class="tier-row">
+      <div class="tier-name">AG zahlt 30&euro;</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%">
+        <div class="seg-ag" style="width:42.9%">AG 30&euro;</div><div class="seg-an" style="width:57.1%">AN 40&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">69,90&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">AG zahlt 40&euro;</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%">
+        <div class="seg-ag" style="width:57.2%">AG 40&euro;</div><div class="seg-an" style="width:42.8%">AN 29,90&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">69,90&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">AG zahlt 49,90&euro;</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%">
+        <div class="seg-ag" style="width:71.4%">AG 49,90&euro;</div><div class="seg-an" style="width:28.6%">AN 20&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">69,90&euro; &check;</div>
+    </div>
+
+    <div class="tier-note">AG-Anteil &le;50&euro; &rarr; steuerfrei &middot; + 19,90&euro;/Mo optional: Nutzung in europäischen Partnerländern (gilt für M &amp; L)</div>
+  </div>
+
+  <div class="slider-section">
+    <h4>Kostenaufteilung durchspielen</h4>
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <label>Paket</label>
+        <div class="pill-group">
+          <button class="pill active" onclick="setUSCPaket('M',this)">M Business</button>
+          <button class="pill" onclick="setUSCPaket('L',this)">L Business</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <label>AG zahlt</label>
+        <div class="pill-group" id="usc-ag-pills">
+          <button class="pill active" onclick="setUSCAG(30,this)">30&euro;</button>
+          <button class="pill" onclick="setUSCAG(40,this)">40&euro;</button>
+          <button class="pill" onclick="setUSCAG(49.90,this)">49,90&euro;</button>
+        </div>
+      </div>
+    </div>
+    <div class="result-row" id="usc-result"></div>
+  </div>
+</div>
+
+<!-- ═══ WELLHUB ═══════════════════════════════════════════════ -->
+<div class="provider-card">
+  <div class="provider-header">
+    <div class="provider-name">Wellhub</div>
+    <div class="provider-meta">Laufzeit 12 Mo. &middot; Preise auf Anfrage (variieren je nach Unternehmensgrösse) &middot; Unterschied zwischen Bündeln: Anzahl &amp; Qualität der Partner</div>
+  </div>
+
+  <div class="tiers-section">
+    <!-- Scale: max total = Diamond 42€: 42+120=162 → 100% -->
+    <div class="tier-group-label" style="border-top:none">AG zahlt 30&euro;/Mo</div>
+
+    <div class="tier-row">
+      <div class="tier-name">Basic</div>
+      <div class="bar-track"><div class="bar-fill" style="width:18.5%">
+        <div class="seg-ag" style="width:100%">AG 30&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">30&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">Silver <span class="emp-tag">Empfehlung</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:18.5%">
+        <div class="seg-ag" style="width:100%">AG 30&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">30&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">Gold <span class="emp-tag">Empfehlung</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:29%">
+        <div class="seg-ag" style="width:63.8%">AG 30&euro;</div><div class="seg-an" style="width:36.2%">AN 17&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">47&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">Platinum</div>
+      <div class="bar-track"><div class="bar-fill" style="width:59.9%">
+        <div class="seg-ag" style="width:30.9%">AG 30&euro;</div><div class="seg-an" style="width:69.1%">AN 67&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">97&euro; &check;</div>
+    </div>
+
+    <div class="tier-group-label">AG zahlt 42&euro;/Mo</div>
+
+    <div class="tier-row">
+      <div class="tier-name">Silver <span class="emp-tag">Empfehlung</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:25.9%">
+        <div class="seg-ag" style="width:100%">AG 42&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">42&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">Gold <span class="emp-tag">Empfehlung</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:25.9%">
+        <div class="seg-ag" style="width:100%">AG 42&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">42&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">Platinum</div>
+      <div class="bar-track"><div class="bar-fill" style="width:53.7%">
+        <div class="seg-ag" style="width:48.3%">AG 42&euro;</div><div class="seg-an" style="width:51.7%">AN 45&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">87&euro; &check;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">Diamond</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%">
+        <div class="seg-ag" style="width:25.9%">AG 42&euro;</div><div class="seg-an" style="width:74.1%">AN 120&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">162&euro; &check;</div>
+    </div>
+
+    <div class="tier-note">AG-Anteil stets &le;50&euro; &rarr; steuerfrei &middot; AN-Zuzahlung ist lohnsteuerpflichtiges Einkommen des AN</div>
+  </div>
+
+  <div class="slider-section">
+    <h4>Kostenaufteilung durchspielen</h4>
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <label>AG zahlt</label>
+        <div class="pill-group">
+          <button class="pill active" onclick="setWHAG(30,this)">30&euro;</button>
+          <button class="pill" onclick="setWHAG(42,this)">42&euro;</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <label>Bündel</label>
+        <div class="pill-group">
+          <button class="pill active" onclick="setWHBundle('Silver',this)">Silver</button>
+          <button class="pill" onclick="setWHBundle('Gold',this)">Gold</button>
+          <button class="pill" onclick="setWHBundle('Platinum',this)">Platinum</button>
+          <button class="pill" onclick="setWHBundle('Diamond',this)">Diamond</button>
+        </div>
+      </div>
+    </div>
+    <div class="result-row" id="wh-result"></div>
+  </div>
+</div>
+
+<!-- ═══ EGYM WELLPASS ═══════════════════════════════════════════ -->
+<div class="provider-card">
+  <div class="provider-header">
+    <div class="provider-name">EGYM Wellpass</div>
+    <div class="provider-meta">
+      Laufzeit 24 Mo. &middot; monatlich kündbar &middot; 13.500+ Partner &middot; exklusiv für Unternehmen &middot; Plus1-Option (54,90&euro;/Mo)<br>
+      Grundpreis: <strong>70,21&euro; brutto</strong>/Mitgliedschaft/Mo (59&euro; netto + 19% MwSt.)<br>
+      Sachbezugsgrenze gilt für den <strong>AG-Anteil brutto</strong>: &le;50&euro; = steuerfreier Sachbezug
+    </div>
+  </div>
+
+  <div class="tiers-section">
+    <!-- Scale: max = 70.21 = 100% track. AG warn if >50. -->
+    <div class="tier-group-label" style="border-top:none">AG &amp; AN-Anteil kombiniert &ndash; blau = AG, hellblau = AN</div>
+
+    <div class="tier-row">
+      <div class="tier-name">AG trägt alles</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%">
+        <div class="seg-ag" style="width:100%">AG 70,21&euro; brutto</div>
+      </div></div>
+      <div class="tier-status tax-warn">! AG&nbsp;&gt;50&euro;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">AG 59,50&euro; brutto</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%">
+        <div class="seg-ag" style="width:84.7%">AG 59,50&euro;</div><div class="seg-an" style="width:15.3%">AN 10,71&euro;</div>
+      </div></div>
+      <div class="tier-status tax-warn">! AG&nbsp;&gt;50&euro;</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-name">AG 35,70&euro; brutto</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%">
+        <div class="seg-ag" style="width:50.8%">AG 35,70&euro;</div><div class="seg-an" style="width:49.2%">AN 34,51&euro;</div>
+      </div></div>
+      <div class="tier-status tax-ok">70,21&euro; &check;</div>
+    </div>
+
+    <div class="tier-note">Steuerfrei wenn AG-Brutto &le;50&euro; &middot; ! = AG-Anteil überschreitet Sachbezugsgrenze, nicht mehr steuerfrei</div>
+  </div>
+
+  <div class="slider-section">
+    <h4>Kostenaufteilung durchspielen</h4>
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <label>AG-Anteil brutto: <strong id="egym-slider-val">35,70&euro;</strong></label>
+        <input type="range" min="0" max="70.21" step="0.5" value="35.70" id="egym-slider" oninput="updateEGYM(this.value)" style="width:210px;accent-color:var(--accent);margin-top:4px">
+      </div>
+    </div>
+    <div class="result-row" id="egym-result"></div>
+    <div class="egym-preview">
+      <div class="pv-label">Vorschau</div>
+      <div class="bar-track" style="height:26px">
+        <div class="bar-fill" style="width:100%">
+          <div id="egym-prev-ag" class="seg-ag" style="width:50.8%;transition:width 0.3s">AG 35,70&euro;</div>
+          <div id="egym-prev-an" class="seg-an" style="width:49.2%;transition:width 0.3s">AN 34,51&euro;</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PROBONIO ════════════════════════════════════════════════ -->
+<div class="probonio-card">
+  <h2>Alternative: Probonio</h2>
+  <p>Kein reiner Fitnessanbieter. MA wählen individuell ihren Benefit &ndash; AG konfiguriert Budget bis 50&euro; (steuerfreier Sachbezug). Essenszuschuss, Mobilität und Internet fallen unter eigene Steuerregelungen und sind <strong>zusätzlich zum 50&euro;-Sachbezug</strong> möglich.</p>
+  <div class="tag-row">
+    <span class="tag">Urban Sports integrierbar</span>
+    <span class="tag">Bikeleasing integrierbar</span>
+    <span class="tag">Essenszuschuss</span>
+    <span class="tag">Internetzuschuss</span>
+    <span class="tag">Maximale Flexibilität</span>
+  </div>
+</div>
+
+<!-- ═══ EMPFEHLUNG ════════════════════════════════════════════ -->
+<div class="rec-card">
+  <div class="rec-header">
+    <h2>Empfehlung</h2>
+    <p>Urban Sports Club M Business bietet das beste Preis-Leistungs-Verhältnis: AG-Kosten ab 30&euro;/MA, breites Netzwerk, kurze Bindung. Wellhub Silver/Gold ist eine starke Alternative. EGYM lohnt sich nur mit AG-Brutto &le;50&euro;.</p>
+  </div>
+  <table class="rec-table">
+    <thead>
+      <tr>
+        <th>Kriterium</th>
+        <th>Urban Sports M</th>
+        <th>Wellhub Silver/Gold</th>
+        <th>EGYM Wellpass</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="winner-row">
+        <td>AG-Kosten/MA/Mo</td>
+        <td><strong>ab 30&euro;</strong> <span class="win-badge">Empfehlung</span></td>
+        <td>30&ndash;42&euro;</td>
+        <td>ab 35,70&euro;</td>
+      </tr>
+      <tr>
+        <td>Sachbezug steuerfrei</td>
+        <td><span class="rc">&#10003;</span> automatisch</td>
+        <td><span class="rc">&#10003;</span> AG &le;50&euro;</td>
+        <td><span class="rc">&#10003;</span> nur AG-Brutto &le;50&euro;</td>
+      </tr>
+      <tr>
+        <td>AN-Zuzahlung (Einstieg)</td>
+        <td>19,90&euro;/Mo</td>
+        <td><span class="rc">0&euro;</span> Silver</td>
+        <td>34,51&euro;/Mo</td>
+      </tr>
+      <tr>
+        <td>Standortnetzwerk</td>
+        <td>8.500+</td>
+        <td>variiert je Bündel</td>
+        <td><span class="rc">13.500+</span></td>
+      </tr>
+      <tr>
+        <td>Vertragslaufzeit</td>
+        <td>12 Monate</td>
+        <td>12 Monate</td>
+        <td>24 Monate</td>
+      </tr>
+      <tr>
+        <td>Fixkosten AG</td>
+        <td>28&euro;/Mo gesamt</td>
+        <td><span class="rc">keine</span></td>
+        <td><span class="rc">keine</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="rec-note">Alle Angaben ohne Gewähr &middot; Preise auf Anfrage beim Anbieter bestätigen &middot; Steuerliche Einordnung mit Steuerberater abstimmen</div>
+</div>
+
+</main>
+<footer>Alle Angaben ohne Gewähr &middot; Preise auf Anfrage beim Anbieter bestätigen &middot; Steuerliche Einordnung mit Steuerberater abstimmen</footer>
+
+<script>
+let uscPaket = 'M', uscAG = 30;
+const uscTotals = { M: 49.90, L: 69.90 };
+
+function setUSCPaket(p, el) {
+  uscPaket = p;
+  el.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderUSC();
+}
+function setUSCAG(ag, el) {
+  uscAG = ag;
+  el.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderUSC();
+}
+function renderUSC() {
+  const total = uscTotals[uscPaket];
+  const an = Math.max(0, total - uscAG);
+  const ok = uscAG <= 50;
+  document.getElementById('usc-result').innerHTML = `
+    <div class="res-item"><div class="rl">AG/MA</div><div class="rv">${uscAG.toFixed(2).replace('.',',')}€</div></div>
+    <div class="res-item"><div class="rl">AN</div><div class="rv">${an.toFixed(2).replace('.',',')}€</div></div>
+    <div class="res-item"><div class="rl">Paket</div><div class="rv">${uscPaket} &middot; ${total.toFixed(2).replace('.',',')}€</div></div>
+    <div class="res-item"><div class="rl">Sachbezug</div><div class="rv ${ok?'green':'red'}">${ok?'steuerfrei':'! AG &gt;50€'}</div></div>`;
+}
+renderUSC();
+
+let whAG = 30, whBundle = 'Silver';
+const whAN = {
+  30: { Basic: 0, Silver: 0, Gold: 17, Platinum: 67, Diamond: null },
+  42: { Basic: null, Silver: 0, Gold: 0, Platinum: 45, Diamond: 120 }
+};
+function setWHAG(ag, el) {
+  whAG = ag;
+  el.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderWH();
+}
+function setWHBundle(b, el) {
+  whBundle = b;
+  el.parentElement.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  renderWH();
+}
+function renderWH() {
+  const an = whAN[whAG]?.[whBundle];
+  if (an === null || an === undefined) {
+    document.getElementById('wh-result').innerHTML = `<div class="res-item"><div class="rl">Hinweis</div><div class="rv" style="font-size:12px">Kombination nicht verfügbar</div></div>`;
+    return;
+  }
+  const total = whAG + an;
+  const ok = whAG <= 50;
+  document.getElementById('wh-result').innerHTML = `
+    <div class="res-item"><div class="rl">AG</div><div class="rv">${whAG}€</div></div>
+    <div class="res-item"><div class="rl">AN</div><div class="rv">${an}€</div></div>
+    <div class="res-item"><div class="rl">Gesamt</div><div class="rv">${total}€</div></div>
+    <div class="res-item"><div class="rl">Sachbezug</div><div class="rv ${ok?'green':'red'}">${ok?'steuerfrei':'! AG &gt;50€'}</div></div>`;
+}
+renderWH();
+
+function updateEGYM(val) {
+  const ag = parseFloat(val);
+  const total = 70.21;
+  const an = Math.max(0, total - ag);
+  const ok = ag <= 50;
+  const agPct = (ag / total * 100).toFixed(1);
+  const anPct = (100 - parseFloat(agPct)).toFixed(1);
+
+  document.getElementById('egym-slider-val').textContent = ag.toFixed(2).replace('.',',') + '€ brutto';
+  const prevAg = document.getElementById('egym-prev-ag');
+  const prevAn = document.getElementById('egym-prev-an');
+  prevAg.style.width = agPct + '%';
+  prevAg.textContent = 'AG ' + ag.toFixed(2).replace('.',',') + '€';
+  prevAn.style.width = anPct + '%';
+  prevAn.textContent = an > 2 ? 'AN ' + an.toFixed(2).replace('.',',') + '€' : '';
+
+  document.getElementById('egym-result').innerHTML = `
+    <div class="res-item"><div class="rl">AG brutto</div><div class="rv">${ag.toFixed(2).replace('.',',')}€</div></div>
+    <div class="res-item"><div class="rl">AN brutto</div><div class="rv">${an.toFixed(2).replace('.',',')}€</div></div>
+    <div class="res-item"><div class="rl">Gesamt</div><div class="rv">${total.toFixed(2).replace('.',',')}€</div></div>
+    <div class="res-item"><div class="rl">Sachbezug</div><div class="rv ${ok?'green':'red'}">${ok?'steuerfrei':'! AG-Brutto &gt;50€'}</div></div>`;
+}
+updateEGYM(35.70);
+</script>
+</body>
+</html>
